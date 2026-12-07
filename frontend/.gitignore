@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.angular/
+.visualtmp/
+out-tsc/
+__pycache__/
