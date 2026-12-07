@@ -1,0 +1,29 @@
+digraph RevisIA {
+ graph [rankdir=TB, bgcolor="white", pad="0.35", nodesep="0.35", ranksep="0.55", fontname="DejaVu Sans"];
+ node [shape=box, style="rounded,filled", fillcolor="#F0F5FA", color="#B6C9DC", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.12"];
+ edge [fontname="DejaVu Sans", fontsize=9, color="#63809A", arrowsize=0.7];
+ browser [label="Angular\nEnseignant / Étudiant", fillcolor="#12324E", fontcolor="white", color="#12324E"];
+ gateway [label="API Gateway\nEntrée HTTP unique", fillcolor="#D9EAEF"];
+ browser -> gateway [label="REST · GraphQL · SSE"];
+ subgraph cluster_biz {
+   label=""; color="#CDD8E2"; style="rounded";
+   identity [label="Identité\nJWT · comptes"];
+   course [label="Cours\nPDF · extraction"];
+   quiz [label="Quiz\nBrouillon · validation"];
+   attempt [label="Tentatives\nNotation · suivi"];
+   ai [label="IA\nGénération structurée"];
+ }
+ gateway -> identity; gateway -> course; gateway -> quiz; gateway -> attempt;
+ quiz -> course [label="REST interne"];
+ attempt -> quiz [label="REST interne"];
+ quiz -> ai [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" BGCOLOR="white"><TR><TD>gRPC</TD></TR></TABLE>>];
+ ollama [label="Ollama / Qwen\nModèle local",fillcolor="#F7EBD8",color="#D5B989"];
+ ai -> ollama [label="HTTP / JSON"];
+ db [shape=cylinder, label="PostgreSQL\n4 bases · 4 utilisateurs",fillcolor="#E8F1E9",color="#A9C3AD"];
+ identity -> db; course -> db; quiz -> db; attempt -> db;
+ config [label="Config Server\nConfiguration partagée",fillcolor="#EAE6F5",color="#BCAED8"];
+ discovery [label="Eureka\nRegistre des services",fillcolor="#EAE6F5",color="#BCAED8"];
+ {rank=same; config; discovery;}
+ gateway -> discovery [style=dashed,label="Résolution des routes"];
+ config -> gateway [style=dashed,dir=back,label="Chargement config."];
+}

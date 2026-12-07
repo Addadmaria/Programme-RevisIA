@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "started_at": "2026-12-03T16:06:23+00:00",
+  "base_url": "http://localhost:8080",
+  "timeout_seconds": 180.0,
+  "checks": [
+    {
+      "name": "Présence du cours PDF de démonstration",
+      "status": "passed"
+    },
+    {
+      "name": "Connexion teacher@revisia.local",
+      "status": "passed"
+    },
+    {
+      "name": "Connexion student01@revisia.local",
+      "status": "passed"
+    },
+    {
+      "name": "Connexion student02@revisia.local",
+      "status": "passed"
+    },
+    {
+      "name": "Dépôt du cours PDF par l'enseignant",
+      "status": "passed"
+    },
+    {
+      "name": "Génération acceptée en arrière-plan (HTTP 202)",
+      "status": "passed",
+      "details": "accusé de réception en 0.29 s"
+    },
+    {
+      "name": "Quiz non publié invisible à l'étudiant (HTTP 404)",
+      "status": "passed"
+    },
+    {
+      "name": "Attente du brouillon généré",
+      "status": "passed",
+      "details": "source déclarée : FIXTURE — jeu de démonstration sans appel IA"
+    },
+    {
+      "name": "Publication sans approbation refusée (HTTP 409)",
+      "status": "passed"
+    },
+    {
+      "name": "Validation explicite des cinq questions et explications",
+      "status": "passed"
+    },
+    {
+      "name": "Publication après validation de l'ensemble du quiz",
+      "status": "passed"
+    },
+    {
+      "name": "Catalogue des quiz publiés via GraphQL",
+      "status": "passed"
+    },
+    {
+      "name": "Questionnaire étudiant sans corrigé ni explication",
+      "status": "passed"
+    },
+    {
+      "name": "Soumission et notation serveur : 4/5, soit 16/20",
+      "status": "passed"
+    },
+    {
+      "name": "Résultat inaccessible à un autre étudiant (HTTP 404)",
+      "status": "passed"
+    },
+    {
+      "name": "Explication approuvée diffusée mot par mot via SSE",
+      "status": "passed",
+      "details": "19 événements token, contenu identique à l'explication validée"
+    },
+    {
+      "name": "Statistiques enseignant via GraphQL",
+      "status": "passed"
+    },
+    {
+      "name": "Routes enseignant interdites à l'étudiant (HTTP 403)",
+      "status": "passed"
+    }
+  ],
+  "created": {
+    "course_id": "f2a5a265-f932-45ec-8a8e-d97d3c9c659a",
+    "quiz_id": "79e0759f-89ed-41ac-b201-622e418afd9e",
+    "attempt_id": "882c58a9-9409-491b-9807-80461b276e7d"
+  },
+  "observations": {
+    "acknowledgement_seconds": 0.294,
+    "sse_word_events": 19
+  },
+  "generation_source": "FIXTURE — jeu de démonstration sans appel IA",
+  "finished_at": "2026-12-03T16:06:30+00:00"
+}

@@ -1,0 +1,31 @@
+server:
+  port: 8092
+spring:
+  application:
+    name: quiz-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/quiz}
+    username: ${DB_USERNAME:revisia}
+    password: ${DB_PASSWORD:revisia}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+app:
+  jwt-secret: ${JWT_SECRET}
+  service-token: ${SERVICE_TOKEN}
+  course-url: ${COURSE_URL:http://localhost:8091}
+  ai-host: ${AI_HOST:localhost}
+  ai-grpc-port: ${AI_GRPC_PORT:9094}
+  worker-delay-ms: 2000
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

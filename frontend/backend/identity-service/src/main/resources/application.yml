@@ -1,0 +1,35 @@
+server:
+  port: ${PORT:8090}
+spring:
+  application:
+    name: identity-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:identity}
+    username: ${DB_USER:revisia}
+    password: ${DB_PASSWORD:revisia-dev-only}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  threads:
+    virtual:
+      enabled: true
+app:
+  jwt-secret: ${JWT_SECRET}
+  service-token: ${SERVICE_TOKEN}
+  seed-demo: ${SEED_DEMO:true}
+  demo-password: ${DEMO_PASSWORD:RevisIA2026!}
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
