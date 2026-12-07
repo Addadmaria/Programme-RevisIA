@@ -1,0 +1,8 @@
+# Mode de démonstration : questions fixes relatives au cours fourni, sans appel IA.
+# Le service Ollama n'est pas nécessaire et reste inactif dans ce profil.
+services:
+  ai-service:
+    environment:
+      AI_MODE: fixture
+  ollama:
+    profiles: [real-ai]

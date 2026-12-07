@@ -1,0 +1,20 @@
+PROGRAMME REVISIA - SUJET 1
+
+1. Installer Docker avec Compose v2 et Python 3 s'ils ne sont pas disponibles.
+2. Demarrer Docker Desktop.
+3. Windows : double-cliquer sur Lancer_Windows.bat.
+   Linux / macOS : executer bash lancer.sh dans le dossier du programme.
+4. Ouvrir http://localhost:4200 dans votre navigateur.
+
+ENSEIGNANT : teacher@revisia.local
+ETUDIANT   : student01@revisia.local
+MOT DE PASSE INITIAL : RevisIA2026!
+
+Les lanceurs utilisent le mode de demonstration : questions fixes, sans appel IA.
+Deposer exemples/cours_demo.pdf pour essayer le parcours.
+Pour generer avec une IA sur vos propres cours, suivre la section
+"Generer avec le modele d'IA reel" du README.md.
+
+Le premier lancement peut prendre du temps : telechargement et compilation.
+Le code source complet se trouve dans backend/ et frontend/.
+Arret : docker compose down

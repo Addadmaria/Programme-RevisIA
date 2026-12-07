@@ -1,3 +1,5 @@
+.env
 **/target
-**/.idea
-**/*.iml
+**/node_modules
+**/dist
+.git

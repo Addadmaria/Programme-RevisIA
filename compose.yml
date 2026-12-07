@@ -1,0 +1,173 @@
+name: revisia
+
+x-backend: &backend
+  restart: unless-stopped
+  networks: [revisia]
+  environment: &backend-env
+    CONFIG_SERVER_URL: http://config-server:8888
+    EUREKA_URL: http://discovery-server:8761/eureka/
+    JWT_SECRET: ${JWT_SECRET:?Exécuter python3 scripts/setup.py}
+    SERVICE_TOKEN: ${SERVICE_TOKEN:?Exécuter python3 scripts/setup.py}
+    DB_HOST: postgres
+    DB_PASSWORD: ${APP_DB_PASSWORD:?Exécuter python3 scripts/setup.py}
+    JAVA_TOOL_OPTIONS: -Xms64m -Xmx384m -XX:+ExitOnOutOfMemoryError
+  depends_on:
+    postgres: {condition: service_healthy}
+    config-server: {condition: service_healthy}
+    discovery-server: {condition: service_healthy}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?Exécuter python3 scripts/setup.py}
+      POSTGRES_DB: postgres
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/01-create-databases.sh:/docker-entrypoint-initdb.d/01-create-databases.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    networks: [revisia]
+
+  discovery-server:
+    build: {context: ./backend, args: {MODULE: discovery-server}}
+    ports: ["127.0.0.1:8761:8761"]
+    networks: [revisia]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:8761/actuator/health]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  config-server:
+    build: {context: ./backend, args: {MODULE: config-server}}
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka/
+    depends_on:
+      discovery-server: {condition: service_healthy}
+    networks: [revisia]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:8888/actuator/health]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  gateway:
+    build: {context: ./backend, args: {MODULE: gateway}}
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_URL: http://discovery-server:8761/eureka/
+    depends_on:
+      config-server: {condition: service_healthy}
+      discovery-server: {condition: service_healthy}
+      identity-service: {condition: service_healthy}
+      course-service: {condition: service_healthy}
+      quiz-service: {condition: service_healthy}
+      attempt-service: {condition: service_healthy}
+    ports: ["127.0.0.1:8080:8080"]
+    networks: [revisia]
+    restart: unless-stopped
+
+  identity-service:
+    <<: *backend
+    build: {context: ./backend, args: {MODULE: identity-service}}
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:8090/actuator/health]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    environment:
+      <<: *backend-env
+      DB_NAME: identity
+      DB_USER: identity_app
+      SEED_DEMO: ${SEED_DEMO:-true}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-RevisIA2026!}
+
+  course-service:
+    <<: *backend
+    build: {context: ./backend, args: {MODULE: course-service}}
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:8091/actuator/health]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    environment:
+      <<: *backend-env
+      DB_URL: jdbc:postgresql://postgres:5432/course
+      DB_USERNAME: course_app
+      UPLOAD_DIR: /data/courses
+    volumes: ["course-files:/data/courses"]
+
+  quiz-service:
+    <<: *backend
+    build: {context: ./backend, args: {MODULE: quiz-service}}
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:8092/actuator/health]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    environment:
+      <<: *backend-env
+      DB_URL: jdbc:postgresql://postgres:5432/quiz
+      DB_USERNAME: quiz_app
+      COURSE_URL: http://course-service:8091
+      AI_HOST: ai-service
+      AI_GRPC_PORT: 9094
+
+  attempt-service:
+    <<: *backend
+    build: {context: ./backend, args: {MODULE: attempt-service}}
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:8093/actuator/health]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    environment:
+      <<: *backend-env
+      DB_NAME: attempt
+      DB_USER: attempt_app
+      QUIZ_URL: http://quiz-service:8092
+
+  ai-service:
+    build: {context: ./backend, args: {MODULE: ai-service}}
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      EUREKA_URL: http://discovery-server:8761/eureka/
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      AI_MODE: ${AI_MODE:-ollama}
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      AI_MAX_CONTEXT_CHARS: 24000
+    depends_on:
+      config-server: {condition: service_healthy}
+      discovery-server: {condition: service_healthy}
+    networks: [revisia]
+    restart: unless-stopped
+
+  ollama:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    volumes: ["ollama-data:/root/.ollama"]
+    networks: [revisia]
+    restart: unless-stopped
+
+  frontend:
+    build: {context: ./frontend}
+    ports: ["127.0.0.1:${FRONTEND_PORT:-4200}:80"]
+    depends_on: [gateway]
+    networks: [revisia]
+    restart: unless-stopped
+
+networks:
+  revisia:
+volumes:
+  postgres-data:
+  course-files:
+  ollama-data:
