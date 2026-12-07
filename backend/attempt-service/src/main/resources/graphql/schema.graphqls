@@ -1,0 +1,28 @@
+type Query {
+  publishedQuizzes: [PublishedQuiz!]!
+  dashboard(quizId: ID!): Dashboard!
+}
+
+type PublishedQuiz {
+  id: ID!
+  title: String!
+  difficulty: String!
+  questionCount: Int!
+  publishedAt: String
+}
+
+type Dashboard {
+  quizId: ID!
+  title: String!
+  attempts: Int!
+  average: Float!
+  mostMissed: [QuestionStat!]!
+}
+
+type QuestionStat {
+  questionId: ID!
+  prompt: String!
+  wrong: Int!
+  total: Int!
+  rate: Float!
+}

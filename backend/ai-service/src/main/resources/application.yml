@@ -1,0 +1,23 @@
+server:
+  port: 8094
+spring:
+  application:
+    name: ai-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+app:
+  grpc-port: ${AI_GRPC_PORT:9094}
+  service-token: ${SERVICE_TOKEN}
+  ai-mode: ${AI_MODE:ollama}
+  ollama-url: ${OLLAMA_URL:http://localhost:11434}
+  ollama-model: ${OLLAMA_MODEL:qwen2.5:3b}
+  max-context-chars: ${AI_MAX_CONTEXT_CHARS:24000}

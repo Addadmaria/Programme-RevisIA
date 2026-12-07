@@ -1,0 +1,25 @@
+syntax = "proto3";
+package revisia.ai;
+option java_package = "org.revisia.proto";
+option java_multiple_files = true;
+option java_outer_classname = "QuizAiProtocol";
+
+// Le résultat reste un brouillon. L'approbation appartient au service quiz.
+service QuizGenerator {
+  rpc Generate(GenerateRequest) returns (GenerateReply);
+}
+message GenerateRequest {
+  string course_text = 1;
+  string difficulty = 2;
+  int32 question_count = 3;
+}
+message GenerateReply {
+  repeated QuestionDraft questions = 1;
+  string source = 2;
+}
+message QuestionDraft {
+  string prompt = 1;
+  repeated string options = 2;
+  int32 correct_index = 3;
+  string explanation = 4;
+}

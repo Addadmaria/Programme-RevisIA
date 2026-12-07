@@ -1,0 +1,24 @@
+# Configuration partagée ; les secrets sont fournis par l'environnement de chaque client.
+spring:
+  threads:
+    virtual:
+      enabled: true
+  jpa:
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+eureka:
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+  client:
+    registry-fetch-interval-seconds: 5
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+logging:
+  level:
+    org.revisia: INFO

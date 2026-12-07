@@ -1,0 +1,32 @@
+server:
+  port: 8091
+spring:
+  application:
+    name: course-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/course}
+    username: ${DB_USERNAME:revisia}
+    password: ${DB_PASSWORD:revisia}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+app:
+  upload-dir: ${UPLOAD_DIR:./data/courses}
+  jwt-secret: ${JWT_SECRET}
+  service-token: ${SERVICE_TOKEN}
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
